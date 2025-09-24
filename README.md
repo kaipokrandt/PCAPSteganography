@@ -84,12 +84,6 @@ Replace `<interface>` with your network interface.
 
 ---
 
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
----
-
 ## Notes
 
 - Ensure your PCAP files contain enough IPv4 packets to embed the message.  
