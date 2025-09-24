@@ -1,70 +1,97 @@
-PCAP Steganography allows you to embed small secret messages into the least significant bit (LSB) of the IPv4 identifier field of packets in a PCAP file. You can then extract the hidden message from the modified PCAP file.
+# PCAPSteganography
 
+PCAPSteganography is a tool that allows you to hide secret messages in the IPv4 identifier field of packets within a PCAP file. This technique can be used for covert data transmission within network captures.
 
-Think of it as hiding tiny bits of information in plain sight, without touching the packet payload. It’s intended as a demonstration for educational purposes in cybersecurity, network protocols, and steganography.
+---
 
+## Features
 
-Features:
+- **Embed secret messages** into PCAP files.  
+- **Extract hidden messages** from steganographed PCAP files.  
+- Works entirely offline — no live network traffic is required.
 
+---
 
-Embed secret data into IPv4 packet headers of a PCAP file
+## Dependencies
 
+- `libpcap` for packet capture and analysis.  
+- A C compiler (e.g., GCC) to compile the source code.
 
-Extract hidden data from a steganographed PCAP file
+---
 
+## Compiling the Tool
 
-Works entirely offline on PCAP files, not on live network traffic
+```
+gcc -o PCAP_Steganography PCAP_steg.c -lpcap
+```
 
-Dependencies:
+This produces an executable called `PCAP_Steganography`.
 
+---
 
-libpcap
+## Capturing PCAP Files
 
+Before using the tool, you need a PCAP file. You can capture network traffic using Wireshark or tcpdump.
 
-compile:
+### Using Wireshark
 
+1. **Install Wireshark**: [https://www.wireshark.org/download.html](https://www.wireshark.org/download.html)  
+2. **Start Wireshark** and select your network interface (e.g., `eth0`, `wlan0`).  
+3. **Start capturing** by clicking the shark fin icon.  
+4. **Stop capturing** by clicking the red square icon when done.  
+5. **Save the capture**: `File > Save As...`, choose a `.pcap` file.  
 
-gcc -o PCAP_steg PCAP_steg.c -lpcap
+### Using tcpdump
 
+1. **Install tcpdump**:
 
-Usage:
+```
+sudo apt-get install tcpdump   # Linux (Ubuntu/Debian)
+```
 
+2. **Capture traffic**:
 
-./PCAP_steg embed input.pcap output.pcap secret.txt
+```
+sudo tcpdump -i <interface> -s 65535 -w capture.pcap
+```
 
+Replace `<interface>` with your network interface.  
 
-./PCAP_steg extract output.pcap extracted_secret.txt
+3. **Stop capture**: Press `Ctrl+C`.
 
+---
 
-Limitations:
+## Usage
 
-Only works with IPv4 packets
+### Embedding a Message
 
+```
+./PCAP_Steganography embed input.pcap output.pcap secret.txt
+```
 
-Fragmented packets not supported
+- `input.pcap`: Original PCAP file  
+- `output.pcap`: PCAP file with the embedded message  
+- `"Your secret message"`: The message to hide  
 
+### Extracting a Message
 
-IP checksums are not recalculated so packets can appear invalid
+```
+./PCAP_Steganography extract output.pcap
+```
 
+- `input.pcap`: PCAP file containing the hidden message  
+- The extracted message will be printed in the terminal  
 
-very low bandwidth, 1bit per packet
+---
 
+## License
 
-headers may be modified by NAT, firewalls, network devices breaking hidden data
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
+---
 
-detectable if monitoring packet header statistics
+## Notes
 
-
-How it works:
-
-Embed via converting secret file into a bitstream
-
-
-First 32 bits store length of secret
-
-
-Each following bit is hidden in the LSB of the IPv4 ID field of successive packets
-
-
-Extraction via the first 32 bits to determine length, sequentially read LSB of IPv4 ID fields
+- Ensure your PCAP files contain enough IPv4 packets to embed the message.  
+- For security and privacy, avoid using sensitive network traffic in public PCAP files.
+- Please do not convert this tool to use for live traffic packet embedding.
